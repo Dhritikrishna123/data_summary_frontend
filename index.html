@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Summary Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-graph-up"></i> Data Summary Dashboard
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="upload">
+                            <i class="bi bi-upload"></i> Upload
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="summary">
+                            <i class="bi bi-bar-chart"></i> Summary
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="plots">
+                            <i class="bi bi-graph-up"></i> Plots
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="sessions">
+                            <i class="bi bi-folder"></i> Sessions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="missing-values">
+                            <i class="bi bi-exclamation-triangle"></i> Missing Values
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="export">
+                            <i class="bi bi-download"></i> Export
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="health">
+                            <i class="bi bi-heart-pulse"></i> Health
+                        </a>
+                    </li>
+                </ul>
+                <div class="navbar-text">
+                    <span id="current-session" class="badge bg-light text-dark">No Active Session</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Upload Section -->
+        <div id="upload-section" class="content-section">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-cloud-upload"></i> Data Input</h4>
+                        </div>
+                        <div class="card-body">
+                            <!-- Data Input Method Selection -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <div class="btn-group w-100" role="group" aria-label="Data input method">
+                                        <input type="radio" class="btn-check" name="input-method" id="file-upload-method" autocomplete="off" checked>
+                                        <label class="btn btn-outline-primary" for="file-upload-method">
+                                            <i class="bi bi-file-earmark-arrow-up"></i> Upload File
+                                        </label>
+                                        
+                                        <input type="radio" class="btn-check" name="input-method" id="direct-input-method" autocomplete="off">
+                                        <label class="btn btn-outline-primary" for="direct-input-method">
+                                            <i class="bi bi-pencil-square"></i> Direct Input
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- File Upload Section -->
+                            <div id="file-upload-section">
+                                <div id="upload-area" class="upload-zone">
+                                    <div class="upload-content">
+                                        <i class="bi bi-cloud-upload upload-icon"></i>
+                                        <h5>Drag & Drop your file here</h5>
+                                        <p class="text-muted">or click to browse</p>
+                                        <input type="file" id="file-input" accept=".csv,.xlsx" style="display: none;">
+                                        <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+                                            Choose File
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="include-sample">
+                                        <label class="form-check-label" for="include-sample">
+                                            Include sample data in response
+                                        </label>
+                                    </div>
+                                    <div class="mt-2">
+                                        <label for="encoding" class="form-label">Encoding (optional):</label>
+                                        <select class="form-select" id="encoding">
+                                            <option value="">Auto-detect</option>
+                                            <option value="utf-8">UTF-8</option>
+                                            <option value="latin-1">Latin-1</option>
+                                            <option value="cp1252">CP1252</option>
+                                        </select>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-info-circle"></i> 
+                                            Supported formats: CSV (.csv) and Excel (.xlsx). 
+                                            For best results, avoid spaces and special characters in filenames.
+                                        </small>
+                                    </div>
+                                    <div class="mt-2">
+                                        <button class="btn btn-outline-info btn-sm" onclick="testAPIConnection()">
+                                            <i class="bi bi-wifi"></i> Test API Connection
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="upload-progress" class="mt-3" style="display: none;">
+                                    <div class="progress">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Direct Data Input Section -->
+                            <div id="direct-input-section" style="display: none;">
+                                <div class="alert alert-success">
+                                    <i class="bi bi-pencil-square"></i> 
+                                    Enter your data directly below. No file upload required!
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-8">
+                                        <label for="direct-headers" class="form-label">Column Headers (comma-separated):</label>
+                                        <input type="text" class="form-control" id="direct-headers" placeholder="e.g., Age, Salary, Experience">
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <button class="btn btn-outline-info me-2" id="sample-data-btn">
+                                            <i class="bi bi-lightbulb"></i> Load Sample
+                                        </button>
+                                        <button class="btn btn-outline-success me-2" id="import-csv-btn">
+                                            <i class="bi bi-upload"></i> Import CSV
+                                        </button>
+                                        <button class="btn btn-outline-primary me-2" id="export-csv-btn">
+                                            <i class="bi bi-download"></i> Export CSV
+                                        </button>
+                                        <button class="btn btn-outline-danger" id="clear-data-btn">
+                                            <i class="bi bi-trash"></i> Clear
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Data Rows:</label>
+                                    <div class="alert alert-info mb-2">
+                                        <small>
+                                            <i class="bi bi-keyboard"></i> <strong>Keyboard Shortcuts:</strong>
+                                            <kbd>Ctrl</kbd>+<kbd>Enter</kbd> = Generate Plot | 
+                                            <kbd>Ctrl</kbd>+<kbd>N</kbd> = Add Row | 
+                                            <kbd>Ctrl</kbd>+<kbd>D</kbd> = Duplicate Row |
+                                            <kbd>Enter</kbd> = Move to next field/row
+                                        </small>
+                                    </div>
+                                    <div id="direct-data" class="border rounded p-3" style="min-height: 200px; background-color: #f8f9fa;">
+                                        <!-- Data rows will be dynamically added here -->
+                                    </div>
+                                    <button class="btn btn-outline-primary mt-2" id="add-row-btn">
+                                        <i class="bi bi-plus"></i> Add Row
+                                    </button>
+                                </div>
+
+                                <!-- Direct Plot Generation -->
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <label for="direct-x-column" class="form-label">X Column:</label>
+                                        <select class="form-select" id="direct-x-column">
+                                            <option value="">Select X column...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="direct-plot-type" class="form-label">Plot Type:</label>
+                                        <select class="form-select" id="direct-plot-type">
+                                            <option value="histogram">Histogram</option>
+                                            <option value="boxplot">Box Plot</option>
+                                            <option value="scatter">Scatter Plot</option>
+                                            <option value="line">Line Plot</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="direct-y-column" class="form-label">Y Column (for scatter/line):</label>
+                                        <select class="form-select" id="direct-y-column">
+                                            <option value="">Select Y column...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="direct-plot-color" class="form-label">Color:</label>
+                                        <select class="form-select" id="direct-plot-color">
+                                            <option value="skyblue">Sky Blue</option>
+                                            <option value="blue">Blue</option>
+                                            <option value="purple">Purple</option>
+                                            <option value="violet">Violet</option>
+                                            <option value="red">Red</option>
+                                            <option value="green">Green</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <label for="direct-bins" class="form-label">Bins (for histogram):</label>
+                                        <input type="number" class="form-control" id="direct-bins" value="20" min="5" max="100">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="direct-fig-width" class="form-label">Width:</label>
+                                        <input type="number" class="form-control" id="direct-fig-width" value="8" min="4" max="16">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="direct-fig-height" class="form-label">Height:</label>
+                                        <input type="number" class="form-control" id="direct-fig-height" value="6" min="4" max="12">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="direct-missing-strategy" class="form-label">Missing Strategy:</label>
+                                        <select class="form-select" id="direct-missing-strategy">
+                                            <option value="skip">Skip</option>
+                                            <option value="fill_mean">Fill Mean</option>
+                                            <option value="fill_median">Fill Median</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button class="btn btn-success" id="generate-direct-plot-btn">
+                                    <i class="bi bi-graph-up"></i> Generate Plot
+                                </button>
+                                <div id="direct-plot-container" class="mt-4">
+                                    <div class="text-center text-muted">
+                                        <i class="bi bi-image"></i> Enter data and generate a plot
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary-section" class="content-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-bar-chart"></i> Data Summary</h4>
+                        </div>
+                        <div class="card-body">
+                            <div id="summary-content">
+                                <div class="text-center text-muted">
+                                    <i class="bi bi-info-circle"></i> Upload a file to see summary statistics
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plots Section -->
+        <div id="plots-section" class="content-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-graph-up"></i> Data Visualization</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <label for="plot-column" class="form-label">Column:</label>
+                                    <select class="form-select" id="plot-column">
+                                        <option value="">Select column...</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="plot-type" class="form-label">Plot Type:</label>
+                                    <select class="form-select" id="plot-type">
+                                        <option value="histogram">Histogram</option>
+                                        <option value="boxplot">Box Plot</option>
+                                        <option value="scatter">Scatter Plot</option>
+                                        <option value="line">Line Plot</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="y-column" class="form-label">Y Column (for scatter/line):</label>
+                                    <select class="form-select" id="y-column">
+                                        <option value="">Select Y column...</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="plot-color" class="form-label">Color:</label>
+                                    <select class="form-select" id="plot-color">
+                                        <option value="skyblue">Sky Blue</option>
+                                        <option value="blue">Blue</option>
+                                        <option value="purple">Purple</option>
+                                        <option value="violet">Violet</option>
+                                        <option value="red">Red</option>
+                                        <option value="green">Green</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <label for="bins" class="form-label">Bins (for histogram):</label>
+                                    <input type="number" class="form-control" id="bins" value="20" min="5" max="100">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="fig-width" class="form-label">Width:</label>
+                                    <input type="number" class="form-control" id="fig-width" value="8" min="4" max="16">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="fig-height" class="form-label">Height:</label>
+                                    <input type="number" class="form-control" id="fig-height" value="6" min="4" max="12">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="missing-strategy" class="form-label">Missing Strategy:</label>
+                                    <select class="form-select" id="missing-strategy">
+                                        <option value="skip">Skip</option>
+                                        <option value="fill_mean">Fill Mean</option>
+                                        <option value="fill_median">Fill Median</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="generate-plot-btn">
+                                <i class="bi bi-graph-up"></i> Generate Plot
+                            </button>
+                            <div id="plot-container" class="mt-4">
+                                <div class="text-center text-muted">
+                                    <i class="bi bi-image"></i> Select parameters and generate a plot
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sessions Section -->
+        <div id="sessions-section" class="content-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0"><i class="bi bi-folder"></i> Active Sessions</h4>
+                            <button class="btn btn-light btn-sm" id="refresh-sessions">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="sessions-content">
+                                <div class="text-center text-muted">
+                                    <i class="bi bi-info-circle"></i> Loading sessions...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Missing Values Section -->
+        <div id="missing-values-section" class="content-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Missing Values Analysis</h4>
+                        </div>
+                        <div class="card-body">
+                            <div id="missing-values-content">
+                                <div class="text-center text-muted">
+                                    <i class="bi bi-info-circle"></i> Upload a file to analyze missing values
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div id="export-section" class="content-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-download"></i> Export Data</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="export-format" class="form-label">Format:</label>
+                                    <select class="form-select" id="export-format">
+                                        <option value="csv">CSV</option>
+                                        <option value="json">JSON</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="export-columns" class="form-label">Columns (optional):</label>
+                                    <input type="text" class="form-control" id="export-columns" placeholder="e.g., name,age,salary">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="export-rows" class="form-label">Number of rows (optional):</label>
+                                    <input type="number" class="form-control" id="export-rows" placeholder="All rows">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary mt-3" id="export-data-btn">
+                                <i class="bi bi-download"></i> Export Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Section -->
+        <div id="health-section" class="content-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0"><i class="bi bi-heart-pulse"></i> System Health</h4>
+                            <button class="btn btn-light btn-sm" id="refresh-health">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="health-content">
+                                <div class="text-center text-muted">
+                                    <i class="bi bi-info-circle"></i> Loading health status...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <i class="bi bi-info-circle text-primary me-2"></i>
+                <strong class="me-auto">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toast-body">
+                <!-- Toast message will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/api.js"></script>
+    <script src="js/upload.js"></script>
+    <script src="js/upload-direct.js"></script>
+    <script src="js/summary.js"></script>
+    <script src="js/plots.js"></script>
+    <script src="js/sessions.js"></script>
+    <script src="js/missing-values.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/health.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
